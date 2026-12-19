@@ -34,14 +34,21 @@ src/
   media/               preorder-guide.mp4 + .vtt captions + poster
   fonts/               Fraunces (OFL)
   js/
-    app.js             entry module, runs the set-up for the current page
-    data.js            sample listings and categories
-    render.js          template-literal HTML for cards and details
-    validation.js      inline form prevalidation
-    formRules.js       extra rules HTML attributes cannot express
+    controller.js      entry module; connects the model and the views (publisher–subscriber)
+    model.js           application state + functions that change it (no DOM)
     logic.js           business rules as pure functions (no DOM), throw ValidationError
     format.js          Intl.NumberFormat (PHP) and Intl.DateTimeFormat helpers
-    cart.js            pre-order cart saved in localStorage
+    formRules.js       extra form rules HTML attributes cannot express
+    config.js          shared settings
+    helpers.js         DOM-free utilities (escapeHTML, wait, toLocalInput)
+    data.js            sample listings and categories
+    views/
+      View.js          base class: render, updateFields, renderSpinner, renderError, renderMessage
+      ProductListView.js, ResultCountView.js, FilterView.js, ProductDetailView.js,
+      CartView.js, SummaryView.js, CheckoutView.js, ListingFormView.js,
+      AuthFormView.js, NavView.js, MessageView.js
+      markup.js        markup shared by several views
+      validation.js    inline form prevalidation helper used by the form views
 tests/
   logic.test.js        node:test unit tests for logic.js
 ```
