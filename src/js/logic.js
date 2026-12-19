@@ -32,12 +32,20 @@ const toNumber = (value, label, field = null) => {
 // Checkboxes arrive as "on", JSON arrives as true/false, MySQL arrives as 1/0.
 const toBoolean = (value) => value === true || value === 1 || value === '1' || value === 'on' || value === 'true';
 
+/** Smallest amount a customer can add: half kilos for kg, whole packs and pieces. */
+export const quantityStep = (unit) => {
+  if (!UNITS.includes(unit)) throw new ValidationError(`Unknown unit "${unit}".`, 'unit');
+  return unit === 'kg' ? 0.5 : 1;
+};
+
 /** Checks a quantity against a listing's limits. Returns the quantity as a number. */
 export const validateQuantity = (quantity, { minOrderQty, maxOrderQty, quantityAvailable, unit }) => {
   const qty = toNumber(quantity, 'Quantity', 'quantity');
   if (qty <= 0) throw new ValidationError('Quantity must be more than zero.', 'quantity');
-  if (unit !== 'kg' && !Number.isInteger(qty)) throw new ValidationError(`Order whole ${unit}s only.`, 'quantity');
-  if (!Number.isInteger(qty * 2)) throw new ValidationError('Order in steps of 0.5 kg.', 'quantity');
+  const step = quantityStep(unit);
+  if (!Number.isInteger(qty / step)) {
+    throw new ValidationError(step === 1 ? `Order whole ${unit}s only.` : `Order in steps of ${step} ${unit}.`, 'quantity');
+  }
   if (qty < minOrderQty) throw new ValidationError(`The minimum order is ${minOrderQty} ${unit}.`, 'quantity');
   if (qty > maxOrderQty) throw new ValidationError(`The maximum per order is ${maxOrderQty} ${unit}.`, 'quantity');
   if (qty > quantityAvailable) throw new ValidationError(`Only ${quantityAvailable} ${unit} are left.`, 'quantity');

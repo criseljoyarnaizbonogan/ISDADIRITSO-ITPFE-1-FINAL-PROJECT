@@ -72,14 +72,13 @@ class ProductDetailView extends View {
   }
 
   _generateOrderPanel() {
-    const { minOrderQty, maxOrderQty, unit, price, allowDelivery } = this._data;
-    const step = unit === 'kg' ? 0.5 : 1;
+    const { minOrderQty, maxOrderQty, unit, price, allowDelivery, quantityStep } = this._data;
     return `
       <form class="order-panel" id="order-form" novalidate>
         <div class="field">
           <label for="quantity">Quantity (${escapeHTML(unit)})</label>
           <input id="quantity" name="quantity" type="number" inputmode="decimal"
-            min="${minOrderQty}" max="${maxOrderQty}" step="${step}" value="${minOrderQty}" aria-describedby="quantity-error">
+            min="${minOrderQty}" max="${maxOrderQty}" step="${quantityStep}" value="${minOrderQty}" aria-describedby="quantity-error">
           <p class="field-error" id="quantity-error" data-field="quantityError" aria-live="polite"></p>
         </div>
         <p>Line total: <strong data-field="lineTotal">${formatPeso(price * minOrderQty)}</strong></p>

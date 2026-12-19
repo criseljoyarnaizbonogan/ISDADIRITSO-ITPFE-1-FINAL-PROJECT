@@ -38,7 +38,7 @@ class CartView extends View {
     return `<ul class="cart-lines">${this._data.map((line) => this._generateLine(line)).join('')}</ul>`;
   }
 
-  _generateLine({ productId, name, image, unit, price, quantity, lineTotal, minOrderQty, maxOrderQty }) {
+  _generateLine({ productId, name, image, unit, price, quantity, lineTotal, minOrderQty, maxOrderQty, quantityStep }) {
     return `
       <li class="cart-line">
         <img src="${escapeHTML(image)}" alt="" width="96" height="72">
@@ -49,7 +49,7 @@ class CartView extends View {
         <label class="cart-line__qty">
           <span class="small">Qty (${escapeHTML(unit)})</span>
           <input type="number" inputmode="decimal" data-product-id="${productId}" value="${quantity}"
-            min="${minOrderQty}" max="${maxOrderQty}" step="${unit === 'kg' ? 0.5 : 1}">
+            min="${minOrderQty}" max="${maxOrderQty}" step="${quantityStep}">
           <span class="field-error" data-field="error-${productId}" aria-live="polite"></span>
         </label>
         <p class="cart-line__total" data-field="lineTotal-${productId}">${formatPeso(lineTotal)}</p>

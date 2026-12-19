@@ -5,7 +5,7 @@ import { products as sampleProducts, categories as sampleCategories, images } fr
 import { CART_STORAGE_KEY, SIMULATED_DELAY_MS } from './config.js';
 import { wait } from './helpers.js';
 import {
-  isPreorderOpen, validateQuantity, computeLineTotal, computeOrderTotals, validateListing,
+  isPreorderOpen, quantityStep, validateQuantity, computeLineTotal, computeOrderTotals, validateListing,
 } from './logic.js';
 
 // In-memory copy of the sample listings, so created/edited listings show up until reload.
@@ -25,6 +25,7 @@ const decorate = (product) => ({
   ...product,
   categoryName: state.categories.find((c) => c.id === product.categoryId)?.name ?? 'Other',
   isOpen: isPreorderOpen(product.preorderDeadline, new Date()),
+  quantityStep: quantityStep(product.unit),
 });
 
 /* ---------------- Catalog ---------------- */

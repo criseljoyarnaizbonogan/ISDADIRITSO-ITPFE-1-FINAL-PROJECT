@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   ValidationError, validateQuantity, computeLineTotal, computeDeliveryFee,
-  computeOrderTotals, isPreorderOpen, validateListing,
+  computeOrderTotals, isPreorderOpen, validateListing, quantityStep,
 } from '../src/js/logic.js';
 
 const tuna = { name: 'Tuna', price: 320, unit: 'kg', minOrderQty: 1, maxOrderQty: 10, quantityAvailable: 6, allowDelivery: true, allowPickup: true };
@@ -20,7 +20,7 @@ test('validateQuantity throws for invalid quantities', () => {
   assert.throws(() => validateQuantity('abc', tuna), ValidationError);
   assert.throws(() => validateQuantity(0, tuna), /more than zero/);
   assert.throws(() => validateQuantity(0.5, tuna), /minimum/);
-  assert.throws(() => validateQuantity(1.3, tuna), /steps of 0.5/);
+  assert.throws(() => validateQuantity(1.3, tuna), /steps of 0.5 kg/);
   assert.throws(() => validateQuantity(8, tuna), /left/);
   assert.throws(() => validateQuantity(1.5, lobster), /whole/);
 });
@@ -68,4 +68,10 @@ test('validateListing cleans valid input and names the bad field', () => {
   assert.throws(() => validateListing({ ...input, price: '0' }, now), (err) => err.field === 'price');
   assert.throws(() => validateListing({ ...input, maxOrderQty: '0.5' }, now), (err) => err.field === 'maxOrderQty');
   assert.throws(() => validateListing({ ...input, allowDelivery: '' }, now), (err) => err.field === 'fulfillment');
+});
+
+test('quantityStep is 0.5 for kg and 1 for packs and pieces', () => {
+  assert.equal(quantityStep('kg'), 0.5);
+  assert.equal(quantityStep('pack'), 1);
+  assert.throws(() => quantityStep('ton'), ValidationError);
 });
