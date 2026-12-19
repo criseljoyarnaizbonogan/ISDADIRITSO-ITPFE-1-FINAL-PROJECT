@@ -21,8 +21,6 @@ export const categories = [
   { id: 7, name: 'Dried Seafood' },
 ];
 
-export const units = ['kg', 'pack', 'piece'];
-
 export const images = [
   'tuna', 'galunggong', 'bangus', 'squid', 'lobster', 'shrimp', 'crab',
   'seaweed', 'dried', 'mussels', 'grouper', 'marlin', 'octopus',
