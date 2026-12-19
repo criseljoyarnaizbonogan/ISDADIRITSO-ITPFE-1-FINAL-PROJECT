@@ -1,13 +1,18 @@
 {
   "name": "isdadiretso-itpfe",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "IsdaDiretso: fisherfolk-to-consumer seafood pre-ordering (ITPFE 1 project)",
   "type": "module",
   "private": true,
   "scripts": {
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js",
     "test": "node --test tests/logic.test.js tests/architecture.test.js"
   },
   "engines": {
     "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
   }
 }
