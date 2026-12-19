@@ -17,10 +17,12 @@
       <nav class="nav" aria-label="Main">
         <ul>
           <li><a href="index.html">Catalog</a></li>
-          <li><a href="product-form.html">Sell seafood</a></li>
+          <li data-auth="seller" hidden><a href="product-form.html">Sell seafood</a></li>
           <li><a href="cart.html" aria-current="page">Pre-order cart <span class="count" data-field="cartCount">0</span></a></li>
-          <li><a href="login.html">Log in</a></li>
-          <li><a href="register.html">Register</a></li>
+          <li data-auth="user" hidden><a href="orders.html">My orders</a></li>
+          <li data-auth="guest"><a href="login.html">Log in</a></li>
+          <li data-auth="guest"><a href="register.html">Register</a></li>
+          <li data-auth="user" hidden><button class="nav__button" type="button" data-action="logout">Log out <span class="small" data-field="userName"></span></button></li>
         </ul>
       </nav>
     </div>

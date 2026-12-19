@@ -45,7 +45,7 @@ class ProductDetailView extends View {
     const {
       id, name, description, price, unit, image, categoryName, sellerName,
       minOrderQty, maxOrderQty, quantityAvailable, allowDelivery, allowPickup,
-      fishingMethod, harvestLocation, availableDate, preorderDeadline, isOpen,
+      fishingMethod, harvestLocation, availableDate, preorderDeadline, isOpen, canEdit,
     } = this._data;
 
     const fulfillment = [allowDelivery && 'Delivery', allowPickup && 'Pickup'].filter(Boolean).join(' or ');
@@ -68,10 +68,11 @@ class ProductDetailView extends View {
           <dt>Caught at</dt><dd>${escapeHTML(harvestLocation || '—')}</dd>
         </dl>
         ${isOpen ? this._generateOrderPanel() : '<p class="alert alert--info">Pre-orders for this catch are closed.</p>'}
+        ${canEdit ? `
         <div class="actions">
           <a class="btn btn--outline" href="product-form.html?id=${id}">Edit listing</a>
           <button class="btn btn--danger" type="button" data-action="delete">Delete listing</button>
-        </div>
+        </div>` : ''}
       </div>`;
   }
 

@@ -1,7 +1,7 @@
 // src/js/views/AuthFormView.js
 // The login and register forms. One class, two instances (one per page).
 import View from './View.js';
-import { attachValidation } from './validation.js';
+import { attachValidation, showError } from './validation.js';
 import { registerChecks } from '../formRules.js';
 
 class AuthFormView extends View {
@@ -28,6 +28,10 @@ class AuthFormView extends View {
   // Publisher: handler(values) runs after inline prevalidation passes.
   addHandlerSubmit(handler) {
     attachValidation(this._form, { checks: this._checks, onValid: handler });
+  }
+
+  showFieldError(field, message) {
+    showError(this._form, field, message);
   }
 
   _generateMarkup() {

@@ -344,3 +344,26 @@ textarea:focus { outline: 3px solid rgba(31, 95, 159, 0.25); border-color: var(-
 /* ---------- Activity 5: pagination ---------- */
 .pagination { display: flex; gap: 0.75rem; align-items: center; justify-content: center; margin-top: 1.5rem; }
 .pagination:empty { display: none; }
+
+/* ---------- Activity 6: accounts and orders ---------- */
+.nav__button {
+  padding: 0.45rem 0.75rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--blue-100);
+  font: inherit;
+  cursor: pointer;
+}
+.nav__button:hover { background: var(--navy-700); color: var(--white); }
+.order-list { display: grid; gap: 1rem; }
+.order { padding: 1rem 1.25rem; }
+.order__head { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: baseline; justify-content: space-between; }
+.order__head h2 { margin: 0; font-size: 1.15rem; }
+.order table { width: 100%; border-collapse: collapse; margin: 0.75rem 0; font-size: 0.95rem; }
+.order th, .order td { padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--line); text-align: left; }
+.order td.num, .order th.num { text-align: right; }
+.status { display: inline-block; padding: 0.1rem 0.55rem; border-radius: 4px; font-size: 0.8rem; font-weight: 700; text-transform: capitalize; }
+.status--pending { background: var(--orange-100); color: var(--orange-700); }
+.status--confirmed, .status--completed { background: var(--green-100); color: var(--green-700); }
+.status--cancelled { background: var(--red-100); color: var(--red-600); }
