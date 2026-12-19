@@ -33,11 +33,6 @@ class ProductDetailView extends View {
     this._parentElement.querySelector('#quantity')?.classList.toggle('is-invalid', Boolean(message));
   }
 
-  showOrderMessage(message, type = 'success') {
-    const box = this._parentElement.querySelector('#order-message');
-    box.innerHTML = `<p class="alert alert--${type}">${escapeHTML(message)}</p>`;
-  }
-
   _generateMarkup() {
     const {
       id, name, description, price, unit, image, categoryName, sellerName,
@@ -84,7 +79,7 @@ class ProductDetailView extends View {
         <p>Line total: <strong data-field="lineTotal">${formatPeso(price * minOrderQty)}</strong></p>
         <p class="small muted">${allowDelivery ? 'Delivery or pickup.' : 'Pickup only.'}</p>
         <button class="btn" type="submit">Add to pre-order</button>
-        <div id="order-message" role="status"></div>
+        <div id="order-message" data-message role="status"></div>
       </form>`;
   }
 }

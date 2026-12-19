@@ -49,6 +49,13 @@ export default class View {
     this._parentElement.innerHTML = `<p class="alert alert--${type}">${escapeHTML(message)}</p>`;
   }
 
+  // Writes a message into the view's own status box (the element marked data-message),
+  // leaving the rest of the view, such as a half-filled form, untouched.
+  showMessage(message, type = 'success') {
+    const box = this._parentElement.querySelector('[data-message]');
+    box.innerHTML = `<p class="alert alert--${type}">${escapeHTML(message)}</p>`;
+  }
+
   clear() {
     this._parentElement.innerHTML = '';
   }

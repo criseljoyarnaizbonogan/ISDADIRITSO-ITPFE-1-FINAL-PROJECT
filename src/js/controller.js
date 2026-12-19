@@ -72,7 +72,7 @@ const controlAddToCart = (quantity) => {
     const { product } = model.state;
     const added = model.addToCart(product, quantity);
     navView.updateCartCount(model.state.cart.length);
-    productDetailView.showOrderMessage(`Added ${formatQuantity(added, product.unit)} to your pre-order.`);
+    productDetailView.showMessage(`Added ${formatQuantity(added, product.unit)} to your pre-order.`);
   } catch (error) {
     expectValidation(error);
     productDetailView.showQuantityError(error.message);

@@ -47,11 +47,6 @@ class ListingFormView extends View {
     showError(this._form, field, message);
   }
 
-  showMessage(message, type = 'success') {
-    const box = this._parentElement.querySelector('#form-message');
-    box.innerHTML = `<p class="alert alert--${type}">${escapeHTML(message)}</p>`;
-  }
-
   setBusy(isBusy) {
     this._form.querySelector('[type="submit"]').disabled = isBusy;
   }
