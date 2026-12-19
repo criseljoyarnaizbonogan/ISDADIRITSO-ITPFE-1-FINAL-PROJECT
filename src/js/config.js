@@ -1,8 +1,15 @@
 // src/js/config.js
 // Settings shared by the front-end modules.
 
+export const API_URL = '/api';
+export const PAGE_SIZE = 8; // listings per catalog page
+export const REQUEST_TIMEOUT_MS = 10_000;
+export const SEARCH_DELAY_MS = 300; // wait this long after the last keystroke before searching
+
 export const CART_STORAGE_KEY = 'isdadiretso.cart';
 
-// Fake network delay for the sample data, so the loading spinner can be seen.
-// (Activity 5 replaces the sample data with real fetch calls to the API.)
-export const SIMULATED_DELAY_MS = 300;
+// Photos a seller can choose for a listing (files in src/img/products/).
+export const IMAGES = [
+  'tuna', 'galunggong', 'bangus', 'squid', 'lobster', 'shrimp', 'crab',
+  'seaweed', 'dried', 'mussels', 'grouper', 'marlin', 'octopus',
+].map((name) => `img/products/${name}.webp`);

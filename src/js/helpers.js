@@ -1,5 +1,6 @@
 // src/js/helpers.js
 // Small DOM-free utilities shared by the model, views and controller.
+import { REQUEST_TIMEOUT_MS } from './config.js';
 
 // Escapes text before it is placed inside HTML, so a listing name such as
 // "<script>" is shown as text instead of being run by the browser.
@@ -8,8 +9,45 @@ export const escapeHTML = (value) =>
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
   })[ch]);
 
-// Resolves after `ms` milliseconds (used to simulate a slow network).
-export const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
+// An error from the API. `status` is the HTTP status; `field` names the form field
+// the server rejected (when the server says which one).
+export class ApiError extends Error {
+  constructor(message, status, field = null) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.field = field;
+  }
+}
+
+// One place for every fetch call: sends JSON, gives up after REQUEST_TIMEOUT_MS,
+// and turns error responses ({ error: { message, field } }) into an ApiError.
+const request = async (url, { method = 'GET', body } = {}) => {
+  let response;
+  try {
+    response = await fetch(url, {
+      method,
+      headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
+  } catch (error) {
+    const message = error.name === 'TimeoutError'
+      ? 'The server took too long to answer. Please try again.'
+      : 'Cannot reach the server. Is it running?';
+    throw new ApiError(message, 0);
+  }
+
+  if (response.status === 204) return null; // No Content (e.g. after DELETE)
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new ApiError(data?.error?.message ?? `Request failed (${response.status}).`, response.status, data?.error?.field);
+  }
+  return data;
+};
+
+export const getJSON = (url) => request(url);
+export const sendJSON = (url, method, body) => request(url, { method, body });
 
 // "2026-12-21T10:00:00.000Z" -> "2026-12-21T18:00" (local time) for <input type="datetime-local">
 export const toLocalInput = (iso) => {
