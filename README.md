@@ -51,6 +51,9 @@ src/
       validation.js    inline form prevalidation helper used by the form views
 tests/
   logic.test.js        node:test unit tests for logic.js
+  architecture.test.js checks the Activity 4 rules (no DOM in logic, views never import the model…)
+docs/
+  REVIEW.md            Activity 4 review findings, before and after
 ```
 
 ## Team
