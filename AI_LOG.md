@@ -5,3 +5,4 @@ Every time we use an AI tool, we add a row. "Kept / Changed / Rejected" and "Why
 | # | Date | Activity | Member | Tool | What we asked | What the AI gave | Kept / Changed / Rejected | Why |
 |---|---|---|---|---|---|---|---|---|
 | 1 | 2026-12-19 | 1 | Member 1 | Claude | Port our PHP IsdaDiretso capstone into the ITPFE 1 structure and split it by activity | Static pages (catalog, detail, listing form, login, register), responsive CSS, video guide with captions, ES-module JS with prevalidation | _to fill_ | _to fill_ |
+| 2 | 2026-12-19 | 2 | Member 1 | Claude | Add the Activity 2 business rules for pre-orders | `logic.js` pure functions (quantity, line total, delivery fee, totals, deadline, listing validation), `format.js` Intl helpers, cart page, unit tests | _to fill_ | _to fill_ |
