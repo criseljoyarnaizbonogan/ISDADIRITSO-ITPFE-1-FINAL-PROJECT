@@ -22,6 +22,14 @@ class ProductDetailView extends View {
     });
   }
 
+  // Publisher: asks the user to confirm, then calls handler() to delete the listing.
+  addHandlerDelete(handler) {
+    this._parentElement.addEventListener('click', ({ target }) => {
+      if (!target.closest('[data-action="delete"]')) return;
+      if (window.confirm(`Delete "${this._data.name}"? This cannot be undone.`)) handler();
+    });
+  }
+
   // Targeted updates: only these small elements change; the quantity input keeps
   // its value and focus while the customer types.
   updateLineTotal(text) {
@@ -62,6 +70,7 @@ class ProductDetailView extends View {
         ${isOpen ? this._generateOrderPanel() : '<p class="alert alert--info">Pre-orders for this catch are closed.</p>'}
         <div class="actions">
           <a class="btn btn--outline" href="product-form.html?id=${id}">Edit listing</a>
+          <button class="btn btn--danger" type="button" data-action="delete">Delete listing</button>
         </div>
       </div>`;
   }

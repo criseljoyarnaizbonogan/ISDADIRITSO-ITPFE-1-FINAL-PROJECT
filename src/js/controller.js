@@ -11,6 +11,7 @@ import navView from './views/NavView.js';
 import filterView from './views/FilterView.js';
 import productListView from './views/ProductListView.js';
 import resultCountView from './views/ResultCountView.js';
+import paginationView from './views/PaginationView.js';
 import productDetailView from './views/ProductDetailView.js';
 import cartView from './views/CartView.js';
 import summaryView from './views/SummaryView.js';
@@ -30,27 +31,42 @@ const expectValidation = (error) => {
 
 /* ---------------- Catalog page ---------------- */
 
-const renderCatalog = () => {
-  const matches = model.getFilteredProducts();
-  productListView.render(matches);
-  resultCountView.render({ shown: matches.length, total: model.state.products.length });
+// Loads the current page of listings from the API and shows it.
+const loadAndRenderCatalog = async () => {
+  productListView.renderSpinner();
+  try {
+    await model.loadProducts();
+    const { products, pagination } = model.state;
+    productListView.render(products);
+    resultCountView.render({ shown: products.length, total: pagination.total });
+    paginationView.render(pagination);
+  } catch (error) {
+    productListView.renderError(error.message);
+    paginationView.clear();
+  }
 };
 
 const controlFilters = (filters) => {
   model.setFilters(filters);
-  renderCatalog();
+  loadAndRenderCatalog();
+};
+
+const controlPage = (page) => {
+  model.setFilters({ page });
+  loadAndRenderCatalog();
 };
 
 const initCatalog = async () => {
   filterView.addHandlerFilter(controlFilters);
-  productListView.renderSpinner();
+  paginationView.addHandlerPage(controlPage);
   try {
-    await model.loadCatalog();
+    await model.loadCategories();
     filterView.renderCategories(model.state.categories);
-    renderCatalog();
   } catch (error) {
     productListView.renderError(error.message);
+    return;
   }
+  loadAndRenderCatalog();
 };
 
 /* ---------------- Listing details page ---------------- */
@@ -79,9 +95,21 @@ const controlAddToCart = (quantity) => {
   }
 };
 
+const controlDeleteListing = async () => {
+  try {
+    const { id, name } = model.state.product;
+    await model.deleteListing(id);
+    navView.updateCartCount(model.state.cart.length);
+    productDetailView.renderMessage(`"${name}" was deleted.`);
+  } catch (error) {
+    productDetailView.showMessage(error.message, 'error');
+  }
+};
+
 const initDetail = async () => {
   productDetailView.addHandlerQuantity(controlQuantityPreview);
   productDetailView.addHandlerAddToCart(controlAddToCart);
+  productDetailView.addHandlerDelete(controlDeleteListing);
   productDetailView.renderSpinner();
   try {
     const product = await model.loadProduct(idFromUrl());
@@ -140,7 +168,8 @@ const initCart = async () => {
   checkoutView.addHandlerCheckout(controlCheckout);
   cartView.renderSpinner();
   try {
-    await model.loadCatalog();
+    await model.loadCartProducts();
+    navView.updateCartCount(model.state.cart.length);
     cartView.render(model.getCartLines());
     renderCartTotals();
   } catch (error) {
@@ -153,10 +182,10 @@ const initCart = async () => {
 const controlSaveListing = async (values) => {
   listingFormView.setBusy(true);
   try {
-    const listing = await model.saveListing(values);
-    listingFormView.showMessage(`Saved "${listing.name}" at ${formatPeso(listing.price)} per ${listing.unit}. (Kept in memory until the page reloads — the server arrives in Activity 5.)`);
+    const saved = await model.saveListing(values);
+    window.location.assign(`product.html?id=${saved.id}`);
   } catch (error) {
-    if (error instanceof ValidationError) listingFormView.showFieldError(error.field, error.message);
+    if (error.field) listingFormView.showFieldError(error.field, error.message);
     listingFormView.showMessage(error.message, 'error');
   } finally {
     listingFormView.setBusy(false);
@@ -166,7 +195,7 @@ const controlSaveListing = async (values) => {
 const initListingForm = async () => {
   listingFormView.addHandlerSubmit(controlSaveListing);
   try {
-    await model.loadCatalog();
+    await model.loadCategories();
     listingFormView.renderOptions({ categories: model.state.categories, units: UNITS, images: model.state.images });
     const id = idFromUrl();
     if (id) listingFormView.fill(await model.loadProduct(id));

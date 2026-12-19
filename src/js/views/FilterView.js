@@ -3,6 +3,7 @@
 // user typed stays in the box while the product list below changes.
 import View from './View.js';
 import { escapeHTML } from '../helpers.js';
+import { SEARCH_DELAY_MS } from '../config.js';
 
 class FilterView extends View {
   // Adds one <option> per category after the "All categories" option.
@@ -15,13 +16,20 @@ class FilterView extends View {
   }
 
   // Publisher: calls handler({ search, categoryId }) whenever a filter changes.
+  // Typing is "debounced": the handler runs once the user pauses, not on every
+  // key, so we do not send one request per letter.
   addHandlerFilter(handler) {
     const form = this._parentElement;
-    form.addEventListener('input', () => {
-      handler({
-        search: form.elements.search.value,
-        categoryId: Number(form.elements.category.value),
-      });
+    let timer;
+    const publish = () => handler({
+      search: form.elements.search.value,
+      categoryId: Number(form.elements.category.value),
+    });
+
+    form.addEventListener('input', ({ target }) => {
+      clearTimeout(timer);
+      if (target.name === 'search') timer = setTimeout(publish, SEARCH_DELAY_MS);
+      else publish();
     });
     form.addEventListener('submit', (event) => event.preventDefault());
   }
