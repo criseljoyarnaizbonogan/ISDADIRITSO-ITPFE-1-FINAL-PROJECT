@@ -1,6 +1,7 @@
-### IsdaDiretso API tests (Activity 5)
+### IsdaDiretso API tests (Activities 5 and 6)
 ### Open in VS Code with the "REST Client" extension and click "Send Request" above each block.
-### Start the server first:  npm run dev
+### Start fresh:  npm run seed   then   npm run dev
+### Run the blocks IN ORDER: later requests use tokens and ids saved by earlier ones.
 
 @base = http://localhost:3000/api
 
@@ -29,12 +30,71 @@ GET {{base}}/products/9999
 ### 7. FAIL: id that is not a number -> 400
 GET {{base}}/products/abc
 
+### ---------- Auth (Activity 6) ----------
+
+### A1. Log in as seller Ruben (owns listings 1-5) -> 200 { user, token }
+# @name ruben
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "ruben@isdadiretso.test", "password": "Password123!" }
+
+### A2. Log in as seller Nena (owns listings 6-11) -> 200
+# @name nena
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "nena@isdadiretso.test", "password": "Password123!" }
+
+### A3. Log in as customer Maria -> 200
+# @name maria
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "maria@isdadiretso.test", "password": "Password123!" }
+
+### A4. FAIL: wrong password -> 401
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "maria@isdadiretso.test", "password": "wrong-password1" }
+
+### A5. Register a new customer -> 201 (run "npm run seed" before running it again)
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{ "fullName": "Ana Villanueva", "email": "ana@isdadiretso.test", "phone": "09170000009", "role": "customer", "password": "Password123!" }
+
+### A6. FAIL: register with an email that already exists -> 409
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{ "fullName": "Maria Again", "email": "maria@isdadiretso.test", "role": "customer", "password": "Password123!" }
+
+### A7. FAIL: register a seller without a business name -> 400 (field: businessName)
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{ "fullName": "No Stall", "email": "nostall@isdadiretso.test", "role": "seller", "password": "Password123!" }
+
+### A8. Who am I -> 200
+GET {{base}}/auth/me
+Authorization: Bearer {{maria.response.body.token}}
+
+### A9. FAIL: no token -> 401
+GET {{base}}/auth/me
+
+### A10. FAIL: forged / broken token -> 401
+GET {{base}}/auth/me
+Authorization: Bearer not.a.real.token
+
 ### ---------- Create ----------
 
-### 8. Create a listing -> 201 + Location header
+### 8. Create a listing as Ruben -> 201 + Location header (owner = Ruben)
 # @name created
 POST {{base}}/products
 Content-Type: application/json
+Authorization: Bearer {{ruben.response.body.token}}
 
 {
   "name": "Tulingan (Bullet Tuna)",
@@ -57,12 +117,14 @@ Content-Type: application/json
 ### 9. FAIL: missing required fields -> 400 { error: { message, field: "name" } }
 POST {{base}}/products
 Content-Type: application/json
+Authorization: Bearer {{ruben.response.body.token}}
 
 { "price": 100 }
 
 ### 10. FAIL: maximum lower than minimum -> 400 (field: maxOrderQty)
 POST {{base}}/products
 Content-Type: application/json
+Authorization: Bearer {{ruben.response.body.token}}
 
 {
   "name": "Bad limits", "categoryId": 1, "image": "img/products/tuna.webp", "price": 100, "unit": "kg",
@@ -73,6 +135,7 @@ Content-Type: application/json
 ### 11. FAIL: category that does not exist -> 400 (field: categoryId)
 POST {{base}}/products
 Content-Type: application/json
+Authorization: Bearer {{ruben.response.body.token}}
 
 {
   "name": "Unknown category", "categoryId": 99, "image": "img/products/tuna.webp", "price": 100, "unit": "kg",
@@ -83,14 +146,29 @@ Content-Type: application/json
 ### 12. FAIL: body that is not valid JSON -> 400
 POST {{base}}/products
 Content-Type: application/json
+Authorization: Bearer {{ruben.response.body.token}}
 
 { "name": "broken",
 
+### 12b. FAIL: create without logging in -> 401
+POST {{base}}/products
+Content-Type: application/json
+
+{ "name": "No token" }
+
+### 12c. FAIL: a customer cannot create listings -> 403
+POST {{base}}/products
+Content-Type: application/json
+Authorization: Bearer {{maria.response.body.token}}
+
+{ "name": "Customer listing" }
+
 ### ---------- Update ----------
 
-### 13. Replace the listing created in request 8 -> 200
+### 13. Ruben replaces his own listing -> 200
 PUT {{base}}/products/{{created.response.body.id}}
 Content-Type: application/json
+Authorization: Bearer {{ruben.response.body.token}}
 
 {
   "name": "Tulingan (Bullet Tuna)",
@@ -111,6 +189,7 @@ Content-Type: application/json
 ### 14. FAIL: update a listing that does not exist -> 404
 PUT {{base}}/products/9999
 Content-Type: application/json
+Authorization: Bearer {{ruben.response.body.token}}
 
 {
   "name": "Ghost listing", "categoryId": 1, "image": "img/products/tuna.webp", "price": 100, "unit": "kg",
@@ -121,6 +200,7 @@ Content-Type: application/json
 ### 15. FAIL: invalid price -> 400 (field: price)
 PUT {{base}}/products/1
 Content-Type: application/json
+Authorization: Bearer {{ruben.response.body.token}}
 
 {
   "name": "Yellowfin Tuna", "categoryId": 1, "image": "img/products/tuna.webp", "price": -5, "unit": "kg",
@@ -128,13 +208,86 @@ Content-Type: application/json
   "availableDate": "2030-01-15", "preorderDeadline": "2030-01-14T18:00:00+08:00", "allowPickup": true
 }
 
+### 15b. FAIL: Nena tries to edit Ruben's listing -> 403
+PUT {{base}}/products/{{created.response.body.id}}
+Content-Type: application/json
+Authorization: Bearer {{nena.response.body.token}}
+
+{
+  "name": "Taken over", "categoryId": 1, "image": "img/products/tuna.webp", "price": 1, "unit": "kg",
+  "minOrderQty": 1, "maxOrderQty": 2, "quantityAvailable": 20,
+  "availableDate": "2030-01-15", "preorderDeadline": "2030-01-14T18:00:00+08:00", "allowPickup": true
+}
+
 ### ---------- Delete ----------
 
-### 16. Delete the listing created in request 8 -> 204
+### 16a. FAIL: Nena tries to delete Ruben's listing -> 403
 DELETE {{base}}/products/{{created.response.body.id}}
+Authorization: Bearer {{nena.response.body.token}}
+
+### 16b. FAIL: delete without logging in -> 401
+DELETE {{base}}/products/{{created.response.body.id}}
+
+### 16. Ruben deletes his own listing -> 204
+DELETE {{base}}/products/{{created.response.body.id}}
+Authorization: Bearer {{ruben.response.body.token}}
 
 ### 17. FAIL: delete it again -> 404
 DELETE {{base}}/products/{{created.response.body.id}}
+Authorization: Bearer {{ruben.response.body.token}}
+
+### ---------- Orders (Activity 6) ----------
+
+### O1. Maria places a pre-order -> 201 (server recalculates every price)
+# @name order
+POST {{base}}/orders
+Content-Type: application/json
+Authorization: Bearer {{maria.response.body.token}}
+
+{ "fulfillment": "pickup", "items": [{ "productId": 3, "quantity": 2 }, { "productId": 9, "quantity": 1 }] }
+
+### O2. FAIL: lobster (pickup only) with delivery -> 400 (field: fulfillment)
+POST {{base}}/orders
+Content-Type: application/json
+Authorization: Bearer {{maria.response.body.token}}
+
+{ "fulfillment": "delivery", "items": [{ "productId": 5, "quantity": 1 }] }
+
+### O3. FAIL: quantity exceeds listing's maximum order quantity -> 400 (field: quantity)
+POST {{base}}/orders
+Content-Type: application/json
+Authorization: Bearer {{maria.response.body.token}}
+
+{ "fulfillment": "pickup", "items": [{ "productId": 1, "quantity": 50 }] }
+
+### O4. FAIL: empty order -> 400
+POST {{base}}/orders
+Content-Type: application/json
+Authorization: Bearer {{maria.response.body.token}}
+
+{ "fulfillment": "pickup", "items": [] }
+
+### O5. FAIL: order without logging in -> 401
+POST {{base}}/orders
+Content-Type: application/json
+
+{ "fulfillment": "pickup", "items": [{ "productId": 3, "quantity": 1 }] }
+
+### O6. Maria's orders -> 200
+GET {{base}}/orders/mine
+Authorization: Bearer {{maria.response.body.token}}
+
+### O7. FAIL: Nena tries to cancel Maria's order -> 403
+PATCH {{base}}/orders/{{order.response.body.id}}/cancel
+Authorization: Bearer {{nena.response.body.token}}
+
+### O8. Maria cancels her order -> 200 (stock goes back to the listings)
+PATCH {{base}}/orders/{{order.response.body.id}}/cancel
+Authorization: Bearer {{maria.response.body.token}}
+
+### O9. FAIL: cancel it again -> 409
+PATCH {{base}}/orders/{{order.response.body.id}}/cancel
+Authorization: Bearer {{maria.response.body.token}}
 
 ### ---------- Other ----------
 
