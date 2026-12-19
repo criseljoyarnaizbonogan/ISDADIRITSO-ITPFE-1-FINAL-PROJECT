@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IsdaDiretso — Fresh seafood pre-orders from Mati City</title>
+  <meta name="description" content="Pre-order fresh seafood directly from Mati City fisherfolk.">
+  <link rel="icon" href="img/favicon.png">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body data-page="catalog">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="index.html"><img src="img/logo.svg" alt="" width="40" height="40">IsdaDiretso</a>
+      <nav class="nav" aria-label="Main">
+        <ul>
+          <li><a href="index.html" aria-current="page">Catalog</a></li>
+          <li><a href="product-form.html">Sell seafood</a></li>
+          <li><a href="login.html">Log in</a></li>
+          <li><a href="register.html">Register</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <img src="img/hero.webp" alt="Fisherfolk pulling their boat onto the shore with the morning catch" width="800" height="533">
+      <div class="hero__text">
+        <div class="container">
+          <h1 id="hero-title">Fresh catch, straight from the fisherfolk</h1>
+          <p>Pre-order tomorrow's seafood from verified Mati City sellers, then choose delivery or pickup.</p>
+          <a class="btn" href="#catalog">Browse the catch</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section guide" aria-labelledby="guide-title">
+      <div class="container">
+        <div>
+          <h2 id="guide-title">How pre-ordering works</h2>
+          <p>Sellers post what they expect to land, with a pre-order deadline. You reserve a quantity before the deadline, and the seller prepares it for the date you picked.</p>
+        </div>
+        <figure>
+          <video controls preload="metadata" width="1280" height="720" poster="media/preorder-guide-poster.webp">
+            <source src="media/preorder-guide.mp4" type="video/mp4">
+            <track kind="captions" src="media/preorder-guide.vtt" srclang="en" label="English" default>
+            Your browser cannot play this video. <a href="media/preorder-guide.mp4">Download the pre-order guide</a>.
+          </video>
+          <figcaption class="small muted">A 14-second guide to pre-ordering (captions available).</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="catalog" aria-labelledby="catalog-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="catalog-title">Available catch</h2>
+          <p class="muted" id="result-count" aria-live="polite"></p>
+        </div>
+        <form class="filters" id="filter-form" role="search">
+          <div class="field">
+            <label for="search">Search listings</label>
+            <input type="search" id="search" name="search" placeholder="e.g. tuna, crab" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="category">Category</label>
+            <select id="category" name="category">
+              <option value="">All categories</option>
+            </select>
+          </div>
+        </form>
+        <div class="product-grid" id="product-list"></div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>IsdaDiretso — fisherfolk-to-consumer seafood pre-ordering for Mati City, Davao Oriental.</p>
+      <p class="small">ITPFE 1 project, Davao Oriental State University. All listings are fictional demo data.</p>
+    </div>
+  </footer>
+</body>
+</html>
