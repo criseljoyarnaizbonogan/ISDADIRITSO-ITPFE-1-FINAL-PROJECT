@@ -276,3 +276,46 @@ textarea:focus { outline: 3px solid rgba(31, 95, 159, 0.25); border-color: var(-
   .detail { grid-template-columns: 1fr 1fr; align-items: start; }
   .guide .container { display: grid; grid-template-columns: 1fr 1.4fr; gap: 2rem; align-items: center; }
 }
+
+/* ---------- Activity 2: badges, order panel, cart ---------- */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.count {
+  display: inline-block;
+  min-width: 1.4em;
+  padding: 0 0.35em;
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--navy-800);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+}
+.badge { display: inline-block; margin: 0.5rem 0 0; padding: 0.15rem 0.55rem; border-radius: 4px; font-size: 0.78rem; font-weight: 600; }
+.badge--open { background: var(--green-100); color: var(--green-700); }
+.badge--closed { background: var(--orange-100); color: var(--orange-700); }
+.order-panel { margin: 1rem 0; padding: 1rem; background: var(--blue-50); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.order-panel input { max-width: 10rem; }
+.cart-layout { display: grid; gap: 1.5rem; }
+.cart-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+.cart-line {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  padding: 0.75rem;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+.cart-line img { width: 72px; height: 54px; object-fit: cover; border-radius: var(--radius); grid-row: span 2; }
+.cart-line h3 { margin: 0; }
+.cart-line__qty { display: flex; flex-direction: column; gap: 0.2rem; max-width: 8rem; }
+.cart-line__total { margin: 0; font-weight: 700; }
+.summary { padding: 1.25rem; align-self: start; }
+.summary fieldset { border: 0; padding: 0; }
+
+@media (min-width: 900px) {
+  .cart-layout { grid-template-columns: 2fr 1fr; }
+  .cart-line { grid-template-columns: 96px 1fr 8rem 7rem auto; }
+  .cart-line img { width: 96px; height: 72px; grid-row: auto; }
+}
