@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sell seafood — IsdaDiretso</title>
+  <meta name="description" content="Create or edit a seafood listing on IsdaDiretso.">
+  <link rel="icon" href="img/favicon.png">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body data-page="listing-form">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="index.html"><img src="img/logo.svg" alt="" width="40" height="40">IsdaDiretso</a>
+      <nav class="nav" aria-label="Main">
+        <ul>
+          <li><a href="index.html">Catalog</a></li>
+          <li><a href="product-form.html" aria-current="page">Sell seafood</a></li>
+          <li><a href="login.html">Log in</a></li>
+          <li><a href="register.html">Register</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="container">
+    <section class="card form-card" aria-labelledby="form-title">
+      <h1 id="form-title">New seafood listing</h1>
+      <p class="muted">Post what you expect to land so customers can pre-order before the deadline.</p>
+      <div id="form-message" role="status"></div>
+      <form id="listing-form" novalidate>
+        <input type="hidden" name="id" id="listing-id">
+        <div class="form-grid">
+          <div class="field span-2">
+            <label for="name">Product name</label>
+            <input id="name" name="name" required minlength="3" maxlength="150" aria-describedby="name-error">
+            <p class="field-error" id="name-error"></p>
+          </div>
+          <div class="field">
+            <label for="categoryId">Category</label>
+            <select id="categoryId" name="categoryId" required aria-describedby="categoryId-error">
+              <option value="">Choose a category</option>
+            </select>
+            <p class="field-error" id="categoryId-error"></p>
+          </div>
+          <div class="field">
+            <label for="image">Photo</label>
+            <select id="image" name="image" required aria-describedby="image-error">
+              <option value="">Choose a photo</option>
+            </select>
+            <p class="field-error" id="image-error"></p>
+          </div>
+          <div class="field span-2">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" maxlength="1000" aria-describedby="description-error"></textarea>
+            <p class="field-error" id="description-error"></p>
+          </div>
+          <div class="field">
+            <label for="price">Price (PHP)</label>
+            <input id="price" name="price" type="number" inputmode="decimal" min="1" max="100000" step="0.01" required aria-describedby="price-error">
+            <p class="field-error" id="price-error"></p>
+          </div>
+          <div class="field">
+            <label for="unit">Unit</label>
+            <select id="unit" name="unit" required aria-describedby="unit-error"></select>
+            <p class="field-error" id="unit-error"></p>
+          </div>
+          <div class="field">
+            <label for="minOrderQty">Minimum order</label>
+            <input id="minOrderQty" name="minOrderQty" data-validates="maxOrderQty" type="number" min="0.5" step="0.5" value="1" required aria-describedby="minOrderQty-error">
+            <p class="field-error" id="minOrderQty-error"></p>
+          </div>
+          <div class="field">
+            <label for="maxOrderQty">Maximum per order</label>
+            <input id="maxOrderQty" name="maxOrderQty" type="number" min="0.5" step="0.5" required aria-describedby="maxOrderQty-error">
+            <p class="field-error" id="maxOrderQty-error"></p>
+          </div>
+          <div class="field">
+            <label for="quantityAvailable">Expected quantity</label>
+            <input id="quantityAvailable" name="quantityAvailable" type="number" min="0.5" step="0.5" required aria-describedby="quantityAvailable-error">
+            <p class="field-error" id="quantityAvailable-error"></p>
+          </div>
+          <div class="field">
+            <label for="availableDate">Available on</label>
+            <input id="availableDate" name="availableDate" data-validates="preorderDeadline" type="date" required aria-describedby="availableDate-error">
+            <p class="field-error" id="availableDate-error"></p>
+          </div>
+          <div class="field">
+            <label for="preorderDeadline">Pre-order deadline</label>
+            <input id="preorderDeadline" name="preorderDeadline" type="datetime-local" required aria-describedby="preorderDeadline-error">
+            <p class="field-error" id="preorderDeadline-error"></p>
+          </div>
+          <div class="field">
+            <fieldset aria-describedby="fulfillment-error">
+              <legend>Fulfillment</legend>
+              <label class="check"><input type="checkbox" name="allowDelivery" id="allowDelivery" data-validates="fulfillment" checked> Delivery</label>
+              <label class="check"><input type="checkbox" name="allowPickup" id="allowPickup" data-validates="fulfillment" checked> Pickup</label>
+            </fieldset>
+            <p class="field-error" id="fulfillment-error"></p>
+          </div>
+          <div class="field">
+            <label for="fishingMethod">Fishing method</label>
+            <input id="fishingMethod" name="fishingMethod" maxlength="120" placeholder="e.g. Hook-and-line">
+          </div>
+          <div class="field">
+            <label for="harvestLocation">Harvest location</label>
+            <input id="harvestLocation" name="harvestLocation" maxlength="150" placeholder="e.g. Pujada Bay">
+          </div>
+        </div>
+        <div class="form-footer">
+          <a href="index.html">Cancel</a>
+          <button class="btn" type="submit">Save listing</button>
+        </div>
+      </form>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>IsdaDiretso — fisherfolk-to-consumer seafood pre-ordering for Mati City, Davao Oriental.</p>
+      <p class="small">ITPFE 1 project, Davao Oriental State University. All listings are fictional demo data.</p>
+    </div>
+  </footer>
+</body>
+</html>
