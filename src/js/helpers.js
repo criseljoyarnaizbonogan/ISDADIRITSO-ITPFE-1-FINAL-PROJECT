@@ -20,14 +20,19 @@ export class ApiError extends Error {
   }
 }
 
-// One place for every fetch call: sends JSON, gives up after REQUEST_TIMEOUT_MS,
-// and turns error responses ({ error: { message, field } }) into an ApiError.
-const request = async (url, { method = 'GET', body } = {}) => {
+// One place for every fetch call: sends JSON (and the login token, if any), gives up
+// after REQUEST_TIMEOUT_MS, and turns error responses ({ error: { message, field } })
+// into an ApiError.
+const request = async (url, { method = 'GET', body, token } = {}) => {
+  const headers = {};
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (token) headers.Authorization = `Bearer ${token}`;
+
   let response;
   try {
     response = await fetch(url, {
       method,
-      headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
+      headers,
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
@@ -46,8 +51,8 @@ const request = async (url, { method = 'GET', body } = {}) => {
   return data;
 };
 
-export const getJSON = (url) => request(url);
-export const sendJSON = (url, method, body) => request(url, { method, body });
+export const getJSON = (url, token) => request(url, { token });
+export const sendJSON = (url, method, body, token) => request(url, { method, body, token });
 
 // "2026-12-21T10:00:00.000Z" -> "2026-12-21T18:00" (local time) for <input type="datetime-local">
 export const toLocalInput = (iso) => {

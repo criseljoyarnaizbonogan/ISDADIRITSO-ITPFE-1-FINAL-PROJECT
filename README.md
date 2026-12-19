@@ -3,86 +3,119 @@
 Fisherfolk-to-consumer seafood pre-ordering for Mati City, Davao Oriental.
 Sellers post the catch they expect to land with a pre-order deadline; customers reserve a quantity before the deadline and choose delivery or pickup.
 
-This repository is the ITPFE 1 – Web Systems and Technologies 2 version of our IsdaDiretso capstone, rebuilt with HTML, CSS and vanilla JavaScript (ES modules) on the front end. It grows one activity at a time; each finished activity is tagged `activity-1` … `activity-6`.
+This repository is the ITPFE 1 – Web Systems and Technologies 2 version of our IsdaDiretso capstone, rebuilt with HTML, CSS and vanilla JavaScript (ES modules, MVC) on the front end and Node.js + Express + MySQL on the server. It grew one activity at a time; each finished activity is tagged `activity-1` … `activity-6`.
 
-## Run it (Activity 5)
+## Setup on a fresh computer
 
-Needs **Node.js 20 or newer**.
+Needs **Node.js 20 or newer** and **MySQL / MariaDB** (the one in XAMPP is fine: start *MySQL* in the XAMPP Control Panel).
 
 ```bash
+git clone <repository URL>
+cd isdadiretso-itpfe
 npm install
-npm run dev        # starts Express with auto-restart on file changes
+cp .env.example .env      # Windows PowerShell: copy .env.example .env   — then fill in the values
+npm run seed              # creates the database "isdadiretso_itpfe", the tables and demo data
+npm run dev               # http://localhost:3000
 ```
 
-Open http://localhost:3000 — Express serves the front end from `src/` and the REST API under `/api`.
-Test every endpoint with `requests.http` (VS Code *REST Client* extension). Unit and architecture tests: `npm test`.
+`npm run seed` deletes and rebuilds the tables, so run it again any time you want a clean demo.
+It uses its own database (`isdadiretso_itpfe`), so the PHP capstone database `isdadiretso` is not touched.
 
-Listings are kept in server memory in this activity, so they reset when the server restarts (Activity 6 adds MySQL).
+### Environment variables (`.env`)
+
+| Variable | Purpose | Example (not the real one) |
+|---|---|---|
+| `PORT` | Port the server listens on | `3000` |
+| `DATABASE_URL` | MySQL connection `mysql://USER:PASSWORD@HOST:PORT/DATABASE` | `mysql://root:@127.0.0.1:3306/isdadiretso_itpfe` |
+| `JWT_SECRET` | Secret that signs login tokens | `change-me` (use a long random string) |
+| `JWT_EXPIRES_IN` | How long a login lasts | `2h` |
+
+### Demo accounts (password for all: `Password123!`)
+
+| Email | Role | Notes |
+|---|---|---|
+| ruben@isdadiretso.test | seller | Dahican Fresh Catch, owns listings 1–5 |
+| nena@isdadiretso.test | seller | Matiao Fisherfolk Stall, owns listings 6–11 |
+| maria@isdadiretso.test | customer | has one pending pre-order |
+| jose@isdadiretso.test | customer | |
+| admin@isdadiretso.test | admin | can edit or delete any listing |
+
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the server and restart it when a file changes |
+| `npm start` | Start the server |
+| `npm run seed` | Rebuild the database with demo data |
+| `npm test` | Unit tests for the business rules + architecture checks |
+
+Test every API endpoint, including the failure cases, with `requests.http` (VS Code *REST Client* extension). Run `npm run seed` first and send the requests in order.
 
 ## API
 
-| Method | Endpoint | Success | Errors |
-|---|---|---|---|
-| GET | `/api/categories` | 200 | — |
-| GET | `/api/products?search=&categoryId=&page=&limit=` | 200 `{ data, page, limit, total, totalPages }` | — |
-| GET | `/api/products/:id` | 200 | 400 bad id, 404 |
-| POST | `/api/products` | 201 + `Location` | 400 (with `field`) |
-| PUT | `/api/products/:id` | 200 | 400, 404 |
-| DELETE | `/api/products/:id` | 204 | 400, 404 |
-
 Errors always look like `{ "error": { "message": "...", "field": "price" } }`.
+
+| Method | Endpoint | Auth | Success | Errors |
+|---|---|---|---|---|
+| POST | `/api/auth/register` | — | 201 `{ user, token }` | 400, 409 email taken |
+| POST | `/api/auth/login` | — | 200 `{ user, token }` | 400, 401 |
+| GET | `/api/auth/me` | token | 200 `{ user }` | 401 |
+| GET | `/api/categories` | — | 200 | — |
+| GET | `/api/products?search=&categoryId=&page=&limit=` | — | 200 `{ data, page, limit, total, totalPages }` | — |
+| GET | `/api/products/:id` | — | 200 | 400, 404 |
+| POST | `/api/products` | seller/admin | 201 + `Location` | 400, 401, 403 |
+| PUT | `/api/products/:id` | owner/admin | 200 | 400, 401, 403, 404 |
+| DELETE | `/api/products/:id` | owner/admin | 204 | 401, 403, 404 |
+| POST | `/api/orders` | token | 201 | 400, 401, 409 sold out |
+| GET | `/api/orders/mine` | token | 200 | 401 |
+| PATCH | `/api/orders/:id/cancel` | order owner | 200 | 401, 403, 404, 409 |
 
 ## Pages
 
 | Page | File |
 |---|---|
-| Catalog (list) | `src/index.html` |
+| Catalog (list, search, pagination) | `src/index.html` |
 | Listing details | `src/product.html?id=1` |
-| Create / edit listing | `src/product-form.html` (add `?id=1` to edit) |
-| Pre-order cart | `src/cart.html` |
+| Create / edit listing (sellers) | `src/product-form.html` (add `?id=1` to edit) |
+| Pre-order cart and checkout | `src/cart.html` |
+| My orders | `src/orders.html` |
 | Log in / Register | `src/login.html`, `src/register.html` |
 
 ## Folder structure
 
 ```
-src/
-  index.html, product.html, product-form.html, cart.html, login.html, register.html
-  css/style.css        responsive, mobile-first styles
-  img/                 hero.webp, logo.svg, products/*.webp
-  media/               preorder-guide.mp4 + .vtt captions + poster
-  fonts/               Fraunces (OFL)
+src/                     front end (served by express.static)
+  *.html                 index, product, product-form, cart, orders, login, register
+  css/style.css          responsive, mobile-first styles
+  img/, media/, fonts/   hero.webp, product photos, guide video + captions, Fraunces font
   js/
-    (data.js removed: the data now comes from the API)
-    controller.js      entry module; connects the model and the views (publisher–subscriber)
-    model.js           application state + functions that change it (no DOM)
-    logic.js           business rules as pure functions (no DOM), throw ValidationError
-    format.js          Intl.NumberFormat (PHP) and Intl.DateTimeFormat helpers
-    formRules.js       extra form rules HTML attributes cannot express
-    config.js          shared settings
-    helpers.js         DOM-free utilities: escapeHTML, toLocalInput, getJSON/sendJSON (fetch)
-    views/
-      View.js          base class: render, updateFields, renderSpinner, renderError, renderMessage
-      ProductListView.js, ResultCountView.js, FilterView.js, ProductDetailView.js,
-      PaginationView.js, CartView.js, SummaryView.js, CheckoutView.js, ListingFormView.js,
-      AuthFormView.js, NavView.js, MessageView.js
-      markup.js        markup shared by several views
-      validation.js    inline form prevalidation helper used by the form views
+    controller.js        entry module; connects the model and the views (publisher–subscriber)
+    model.js             application state; talks to the API with fetch (no DOM)
+    logic.js             business rules as pure functions (shared with the server)
+    format.js            Intl.NumberFormat (PHP) and Intl.DateTimeFormat helpers
+    formRules.js         form checks that reuse the rules in logic.js
+    config.js            shared settings
+    helpers.js           escapeHTML, toLocalInput, getJSON/sendJSON
+    views/               View.js base class + one class per part of the page
 server/
-  server.js            starts the HTTP server (PORT, default 3000)
-  app.js               Express app: middleware order and routers
-  routes/              express.Router per resource (products, categories)
-  controllers/         async route handlers
-  middleware/          logger, notFound (404), errorHandler
-  data/                in-memory store + sample data (Activity 5 only)
-  utils/HttpError.js   error with an HTTP status
-requests.http          every endpoint, including failure cases
-tests/
-  logic.test.js        node:test unit tests for logic.js
-  architecture.test.js checks the Activity 4 rules (no DOM in logic, views never import the model…)
-docs/
-  REVIEW.md            Activity 4 review findings, before and after
+  server.js              loads .env, checks the database, starts listening
+  app.js                 Express app: middleware order and routers
+  config/env.js          reads and checks .env
+  db/                    pool.js (mysql2), schema.sql, seed.js
+  models/                SQL for users, categories, products, orders
+  controllers/           async route handlers
+  routes/                express.Router per resource
+  middleware/            logger, auth (JWT), notFound, errorHandler
+  utils/                 HttpError, URL parameter helpers
+tests/                   logic.test.js, architecture.test.js
+docs/                    REVIEW.md (Activity 4), PROJECT_DOCUMENTATION.md, COMMIT_PLAN.md
+requests.http            every endpoint, including failure cases
+AI_LOG.md                our AI usage log
 ```
 
-## Team
+## Scope and limitations
 
-See `docs/COMMIT_PLAN.md` for who commits what in each activity, and `AI_LOG.md` for our AI usage log.
+- Payments are not handled online: customers pay the seller on delivery or pickup.
+- One availability date per listing (the PHP capstone allowed several).
+- Sellers pick a photo from the bundled set; there is no file upload.
+- No password reset, e-mail or SMS notifications, and no mobile app.

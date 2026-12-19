@@ -7,6 +7,7 @@ export const REQUEST_TIMEOUT_MS = 10_000;
 export const SEARCH_DELAY_MS = 300; // wait this long after the last keystroke before searching
 
 export const CART_STORAGE_KEY = 'isdadiretso.cart';
+export const AUTH_STORAGE_KEY = 'isdadiretso.auth';
 
 // Photos a seller can choose for a listing (files in src/img/products/).
 export const IMAGES = [
