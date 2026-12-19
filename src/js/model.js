@@ -29,15 +29,20 @@ const decorate = (product) => ({
 
 /* ---------------- Catalog ---------------- */
 
+// decorate() needs the categories, so every loader calls this first.
+const ensureCategories = () => {
+  if (state.categories.length === 0) state.categories = [...sampleCategories];
+};
+
 export const loadCatalog = async () => {
   await wait(SIMULATED_DELAY_MS);
-  state.categories = [...sampleCategories];
+  ensureCategories();
   state.products = listings.map(decorate);
 };
 
 export const loadProduct = async (id) => {
   await wait(SIMULATED_DELAY_MS);
-  if (state.categories.length === 0) state.categories = [...sampleCategories];
+  ensureCategories();
   const found = listings.find((p) => p.id === id);
   if (!found) throw new Error('That listing does not exist.');
   state.product = decorate(found);
@@ -98,7 +103,11 @@ export const previewLineTotal = (product, quantity) =>
 
 export const addToCart = (product, quantity) => {
   const qty = validateQuantity(quantity, product); // throws ValidationError
-  state.cart = [...state.cart.filter((item) => item.productId !== product.id), { productId: product.id, quantity: qty }];
+  const inCart = state.cart.some((item) => item.productId === product.id);
+  // Update the quantity in place so the line keeps its position in the cart.
+  state.cart = inCart
+    ? state.cart.map((item) => (item.productId === product.id ? { ...item, quantity: qty } : item))
+    : [...state.cart, { productId: product.id, quantity: qty }];
   persistCart();
   return qty;
 };
@@ -116,6 +125,7 @@ export const getCartLines = () => state.cart
 
 export const updateCartQuantity = (productId, quantity) => {
   const product = state.products.find((p) => p.id === productId);
+  if (!product) throw new Error('That listing is no longer available.');
   addToCart(product, quantity);
   return getCartLines().find((line) => line.productId === productId);
 };
