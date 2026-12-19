@@ -1,0 +1,142 @@
+### IsdaDiretso API tests (Activity 5)
+### Open in VS Code with the "REST Client" extension and click "Send Request" above each block.
+### Start the server first:  npm run dev
+
+@base = http://localhost:3000/api
+
+### ---------- Categories ----------
+
+### 1. List categories -> 200
+GET {{base}}/categories
+
+### ---------- Read listings ----------
+
+### 2. List listings, first page -> 200 { data, page, limit, total, totalPages }
+GET {{base}}/products
+
+### 3. Search + category filter + pagination -> 200
+GET {{base}}/products?search=tuna&categoryId=1&page=1&limit=4
+
+### 4. Page past the end -> 200 with an empty data array
+GET {{base}}/products?page=99
+
+### 5. One listing -> 200
+GET {{base}}/products/1
+
+### 6. FAIL: listing that does not exist -> 404
+GET {{base}}/products/9999
+
+### 7. FAIL: id that is not a number -> 400
+GET {{base}}/products/abc
+
+### ---------- Create ----------
+
+### 8. Create a listing -> 201 + Location header
+# @name created
+POST {{base}}/products
+Content-Type: application/json
+
+{
+  "name": "Tulingan (Bullet Tuna)",
+  "categoryId": 1,
+  "image": "img/products/tuna.webp",
+  "description": "Small tuna, good for sinaing.",
+  "price": 220,
+  "unit": "kg",
+  "minOrderQty": 1,
+  "maxOrderQty": 8,
+  "quantityAvailable": 20,
+  "availableDate": "2030-01-15",
+  "preorderDeadline": "2030-01-14T18:00:00+08:00",
+  "allowDelivery": true,
+  "allowPickup": true,
+  "fishingMethod": "Hook-and-line",
+  "harvestLocation": "Pujada Bay"
+}
+
+### 9. FAIL: missing required fields -> 400 { error: { message, field: "name" } }
+POST {{base}}/products
+Content-Type: application/json
+
+{ "price": 100 }
+
+### 10. FAIL: maximum lower than minimum -> 400 (field: maxOrderQty)
+POST {{base}}/products
+Content-Type: application/json
+
+{
+  "name": "Bad limits", "categoryId": 1, "image": "img/products/tuna.webp", "price": 100, "unit": "kg",
+  "minOrderQty": 5, "maxOrderQty": 2, "quantityAvailable": 20,
+  "availableDate": "2030-01-15", "preorderDeadline": "2030-01-14T18:00:00+08:00", "allowPickup": true
+}
+
+### 11. FAIL: category that does not exist -> 400 (field: categoryId)
+POST {{base}}/products
+Content-Type: application/json
+
+{
+  "name": "Unknown category", "categoryId": 99, "image": "img/products/tuna.webp", "price": 100, "unit": "kg",
+  "minOrderQty": 1, "maxOrderQty": 2, "quantityAvailable": 20,
+  "availableDate": "2030-01-15", "preorderDeadline": "2030-01-14T18:00:00+08:00", "allowPickup": true
+}
+
+### 12. FAIL: body that is not valid JSON -> 400
+POST {{base}}/products
+Content-Type: application/json
+
+{ "name": "broken",
+
+### ---------- Update ----------
+
+### 13. Replace the listing created in request 8 -> 200
+PUT {{base}}/products/{{created.response.body.id}}
+Content-Type: application/json
+
+{
+  "name": "Tulingan (Bullet Tuna)",
+  "categoryId": 1,
+  "image": "img/products/tuna.webp",
+  "description": "Small tuna, good for sinaing. Price lowered.",
+  "price": 199.5,
+  "unit": "kg",
+  "minOrderQty": 1,
+  "maxOrderQty": 8,
+  "quantityAvailable": 20,
+  "availableDate": "2030-01-15",
+  "preorderDeadline": "2030-01-14T18:00:00+08:00",
+  "allowDelivery": true,
+  "allowPickup": true
+}
+
+### 14. FAIL: update a listing that does not exist -> 404
+PUT {{base}}/products/9999
+Content-Type: application/json
+
+{
+  "name": "Ghost listing", "categoryId": 1, "image": "img/products/tuna.webp", "price": 100, "unit": "kg",
+  "minOrderQty": 1, "maxOrderQty": 2, "quantityAvailable": 20,
+  "availableDate": "2030-01-15", "preorderDeadline": "2030-01-14T18:00:00+08:00", "allowPickup": true
+}
+
+### 15. FAIL: invalid price -> 400 (field: price)
+PUT {{base}}/products/1
+Content-Type: application/json
+
+{
+  "name": "Yellowfin Tuna", "categoryId": 1, "image": "img/products/tuna.webp", "price": -5, "unit": "kg",
+  "minOrderQty": 1, "maxOrderQty": 10, "quantityAvailable": 25,
+  "availableDate": "2030-01-15", "preorderDeadline": "2030-01-14T18:00:00+08:00", "allowPickup": true
+}
+
+### ---------- Delete ----------
+
+### 16. Delete the listing created in request 8 -> 204
+DELETE {{base}}/products/{{created.response.body.id}}
+
+### 17. FAIL: delete it again -> 404
+DELETE {{base}}/products/{{created.response.body.id}}
+
+### ---------- Other ----------
+
+### 18. FAIL: unknown API route -> 404 (notFound middleware)
+GET {{base}}/fish
