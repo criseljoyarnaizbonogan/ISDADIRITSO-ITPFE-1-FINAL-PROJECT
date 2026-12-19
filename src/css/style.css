@@ -319,3 +319,24 @@ textarea:focus { outline: 3px solid rgba(31, 95, 159, 0.25); border-color: var(-
   .cart-line { grid-template-columns: 96px 1fr 8rem 7rem auto; }
   .cart-line img { width: 96px; height: 72px; grid-row: auto; }
 }
+
+/* ---------- Activity 3: loading spinner ---------- */
+.spinner {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 2rem;
+  color: var(--ink-500);
+}
+.spinner__circle {
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--blue-200);
+  border-top-color: var(--navy-700);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner__circle { animation-duration: 3s; } }
