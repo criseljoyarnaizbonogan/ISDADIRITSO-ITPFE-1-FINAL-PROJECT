@@ -1,30 +1,26 @@
 // src/js/formRules.js
 // Extra checks that HTML attributes (required, min, pattern…) cannot express.
 // Each check receives the form's FormData and returns an error message, or '' when valid.
+import { ValidationError, validateListing } from './logic.js';
 
-const num = (data, name) => Number(data.get(name));
-
-export const listingChecks = {
-  maxOrderQty: (data) =>
-    num(data, 'maxOrderQty') < num(data, 'minOrderQty') ? 'Maximum must not be lower than the minimum order.' : '',
-
-  quantityAvailable: (data) =>
-    num(data, 'quantityAvailable') < num(data, 'minOrderQty') ? 'Expected quantity must cover at least one minimum order.' : '',
-
-  availableDate: (data) => {
-    const today = new Date().toISOString().slice(0, 10);
-    return data.get('availableDate') < today ? 'Choose today or a later date.' : '';
-  },
-
-  preorderDeadline: (data) => {
-    const deadline = new Date(data.get('preorderDeadline'));
-    const available = new Date(`${data.get('availableDate')}T23:59`);
-    return deadline > available ? 'The deadline must be on or before the available date.' : '';
-  },
-
-  fulfillment: (data) =>
-    data.has('allowDelivery') || data.has('allowPickup') ? '' : 'Choose delivery, pickup, or both.',
+// Listing rules are NOT written twice: each check runs the real business rule
+// (validateListing in logic.js) and keeps the message only if it is about `field`.
+// validateListing stops at the first problem, so a later field's message appears
+// once the earlier fields are fixed.
+const listingRule = (field) => (data) => {
+  try {
+    validateListing(Object.fromEntries(data), new Date());
+    return '';
+  } catch (error) {
+    if (!(error instanceof ValidationError)) throw error;
+    return error.field === field ? error.message : '';
+  }
 };
+
+export const listingChecks = Object.fromEntries(
+  ['maxOrderQty', 'quantityAvailable', 'availableDate', 'preorderDeadline', 'fulfillment']
+    .map((field) => [field, listingRule(field)]),
+);
 
 export const registerChecks = {
   password: (data) => {

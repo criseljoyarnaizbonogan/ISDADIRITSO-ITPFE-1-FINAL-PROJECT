@@ -142,6 +142,7 @@ export const validateListing = (input, now) => {
   const availableDate = String(input.availableDate ?? '').slice(0, 10);
   const preorderDeadline = new Date(input.preorderDeadline);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(availableDate)) throw new ValidationError('Choose the date the catch is available.', 'availableDate');
+  if (new Date(`${availableDate}T23:59:59`) < now) throw new ValidationError('Choose today or a later date.', 'availableDate');
   if (Number.isNaN(preorderDeadline.getTime())) throw new ValidationError('Choose a pre-order deadline.', 'preorderDeadline');
   if (preorderDeadline <= now) throw new ValidationError('The deadline must be in the future.', 'preorderDeadline');
   if (preorderDeadline > new Date(`${availableDate}T23:59:59`)) {
