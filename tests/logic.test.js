@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import {
   ValidationError, validateQuantity, computeLineTotal, computeDeliveryFee,
   computeOrderTotals, isPreorderOpen, validateListing, quantityStep,
+  validateRegistration, formatOrderNumber, canCancelOrder,
 } from '../src/js/logic.js';
 
 const tuna = { name: 'Tuna', price: 320, unit: 'kg', minOrderQty: 1, maxOrderQty: 10, quantityAvailable: 6, allowDelivery: true, allowPickup: true };
@@ -74,4 +75,22 @@ test('quantityStep is 0.5 for kg and 1 for packs and pieces', () => {
   assert.equal(quantityStep('kg'), 0.5);
   assert.equal(quantityStep('pack'), 1);
   assert.throws(() => quantityStep('ton'), ValidationError);
+});
+
+test('validateRegistration cleans input and rejects bad values', () => {
+  const ok = validateRegistration({ fullName: ' Maria Santos ', email: 'Maria@Example.com', role: 'customer', password: 'secret123' });
+  assert.equal(ok.email, 'maria@example.com');
+  assert.equal(ok.businessName, null);
+  assert.throws(() => validateRegistration({ ...ok, password: 'short1' }), (e) => e.field === 'password');
+  assert.throws(() => validateRegistration({ ...ok, password: 'lettersonly' }), (e) => e.field === 'password');
+  assert.throws(() => validateRegistration({ ...ok, role: 'seller', password: 'secret123' }), (e) => e.field === 'businessName');
+  assert.throws(() => validateRegistration({ ...ok, role: 'admin', password: 'secret123' }), (e) => e.field === 'role');
+  assert.throws(() => validateRegistration({ ...ok, phone: '12345', password: 'secret123' }), (e) => e.field === 'phone');
+});
+
+test('formatOrderNumber and canCancelOrder', () => {
+  assert.equal(formatOrderNumber(7, 2026), 'ISD-2026-0007');
+  assert.throws(() => formatOrderNumber(0, 2026), ValidationError);
+  assert.equal(canCancelOrder('pending'), true);
+  assert.equal(canCancelOrder('confirmed'), false);
 });

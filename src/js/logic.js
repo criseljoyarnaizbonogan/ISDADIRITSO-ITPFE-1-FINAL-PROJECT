@@ -159,3 +159,56 @@ export const validateListing = (input, now) => {
     preorderDeadline: preorderDeadline.toISOString(), allowDelivery, allowPickup,
   };
 };
+
+/* ---------------- Accounts (Activity 6) ---------------- */
+
+export const ACCOUNT_ROLES = ['customer', 'seller']; // admins are created by the seed script only
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_PATTERN = /^09\d{9}$/;
+
+/**
+ * Validates and cleans a registration form or request body.
+ * Returns { fullName, email, phone, role, businessName, password }.
+ */
+export const validateRegistration = (input) => {
+  const fullName = String(input.fullName ?? '').trim();
+  const email = String(input.email ?? '').trim().toLowerCase();
+  const phone = String(input.phone ?? '').trim();
+  const role = String(input.role ?? 'customer');
+  const businessName = String(input.businessName ?? '').trim();
+  const password = String(input.password ?? '');
+
+  if (fullName.length < 2 || fullName.length > 150) throw new ValidationError('Enter your full name (2–150 characters).', 'fullName');
+  if (!EMAIL_PATTERN.test(email) || email.length > 190) throw new ValidationError('Enter a valid email address.', 'email');
+  if (phone && !PHONE_PATTERN.test(phone)) throw new ValidationError('Use the format 09171234567.', 'phone');
+  if (!ACCOUNT_ROLES.includes(role)) throw new ValidationError('Choose customer or seller.', 'role');
+  if (role === 'seller' && (businessName.length < 2 || businessName.length > 150)) {
+    throw new ValidationError('Sellers need a business or stall name.', 'businessName');
+  }
+  if (password.length < 8 || password.length > 72) throw new ValidationError('Use 8 to 72 characters.', 'password');
+  if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) throw new ValidationError('Include at least one letter and one number.', 'password');
+
+  return {
+    fullName, email, phone: phone || null, role, businessName: role === 'seller' ? businessName : null, password,
+  };
+};
+
+/** Checks that a login form has both fields. Returns { email, password }. */
+export const validateLogin = (input) => {
+  const email = String(input.email ?? '').trim().toLowerCase();
+  const password = String(input.password ?? '');
+  if (!EMAIL_PATTERN.test(email)) throw new ValidationError('Enter a valid email address.', 'email');
+  if (!password) throw new ValidationError('Enter your password.', 'password');
+  return { email, password };
+};
+
+/* ---------------- Orders (Activity 6) ---------------- */
+
+/** (7, 2026) -> "ISD-2026-0007" */
+export const formatOrderNumber = (id, year) => {
+  if (!Number.isInteger(id) || id < 1) throw new ValidationError('Order id must be a positive whole number.');
+  return `ISD-${year}-${String(id).padStart(4, '0')}`;
+};
+
+/** Only orders still waiting for the seller can be cancelled by the customer. */
+export const canCancelOrder = (status) => status === 'pending';
