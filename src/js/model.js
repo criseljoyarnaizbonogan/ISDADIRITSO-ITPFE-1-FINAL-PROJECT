@@ -214,3 +214,6 @@ export const deleteListing = async (id) => {
   await api(`/products/${id}`, 'DELETE');
   removeFromCart(id);
 };
+export const loadMyListings = async () => {
+  state.myListings = await api('/products/mine');
+};

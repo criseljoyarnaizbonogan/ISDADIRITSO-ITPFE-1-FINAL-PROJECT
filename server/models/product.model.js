@@ -72,6 +72,14 @@ export const findProduct = async (id) => {
   const [rows] = await pool.query(`${SELECT_PRODUCT} WHERE p.id = ?`, [id]);
   return rows[0] ? toProduct(rows[0]) : null;
 };
+// Returns only the listings owned by the specified seller.
+export const listProductsForSeller = async (sellerId) => {
+  const [rows] = await pool.query(
+    `${SELECT_PRODUCT} WHERE p.seller_id = ? ORDER BY p.created_at DESC, p.id DESC`,
+    [sellerId],
+  );
+  return rows.map(toProduct);
+};
 
 export const createProduct = async (sellerId, listing) => {
   const [result] = await pool.query(

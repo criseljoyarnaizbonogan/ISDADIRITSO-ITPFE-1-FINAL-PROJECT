@@ -20,7 +20,7 @@ import MessageView from './views/MessageView.js';
 import listingFormView from './views/ListingFormView.js';
 import { loginView, registerView } from './views/AuthFormView.js';
 import orderListView from './views/OrderListView.js';
-
+import listingTableView from './views/ListingTableView.js';
 const cartMessageView = new MessageView('#cart-message');
 const ordersMessageView = new MessageView('#orders-message');
 
@@ -229,7 +229,35 @@ const initListingForm = async () => {
     listingFormView.renderError(error.message);
   }
 };
+/* ---------------- Manage listings page ---------------- */
 
+const controlDeleteMyListing = async (id) => {
+  try {
+    await model.deleteListing(id);
+    navView.updateCartCount(model.state.cart.length);
+    await model.loadMyListings();
+    listingTableView.render(model.state.myListings);
+  } catch (error) {
+    listingTableView.renderError(error.message);
+  }
+};
+
+const initManageListings = async () => {
+  if (!model.isSeller()) {
+    goToLogin('manage-listings.html');
+    return;
+  }
+
+  listingTableView.addHandlerDelete(controlDeleteMyListing);
+  listingTableView.renderSpinner();
+
+  try {
+    await model.loadMyListings();
+    listingTableView.render(model.state.myListings);
+  } catch (error) {
+    listingTableView.renderError(error.message);
+  }
+};
 /* ---------------- My orders page ---------------- */
 
 const controlCancelOrder = async (orderId) => {
@@ -292,6 +320,7 @@ const pages = {
   cart: initCart,
   orders: initOrders,
   'listing-form': initListingForm,
+  'manage-listings': initManageListings,
   login: initLogin,
   register: initRegister,
 };

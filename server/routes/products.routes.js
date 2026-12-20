@@ -4,13 +4,14 @@
 // deleting need a login, and the handler checks that the listing is yours.
 import { Router } from 'express';
 import {
-  getProducts, getProduct, createProduct, updateProduct, deleteProduct,
+  getProducts, getMyProducts, getProduct, createProduct, updateProduct, deleteProduct,
 } from '../controllers/products.controller.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 
 const router = Router();
 
 router.get('/', getProducts);
+router.get('/mine', requireAuth, requireRole('seller', 'admin'), getMyProducts);
 router.get('/:id', getProduct);
 router.post('/', requireAuth, requireRole('seller', 'admin'), createProduct);
 router.put('/:id', requireAuth, updateProduct);

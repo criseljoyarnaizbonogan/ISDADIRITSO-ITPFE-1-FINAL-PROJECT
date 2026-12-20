@@ -41,7 +41,11 @@ export const getProducts = async (req, res) => {
   });
   res.json(result);
 };
-
+// GET /api/products/mine — listings owned by the logged-in seller
+export const getMyProducts = async (req, res) => {
+  const listings = await products.listProductsForSeller(req.user.id);
+  res.json(listings);
+};
 // GET /api/products/:id
 export const getProduct = async (req, res) => {
   const product = await products.findProduct(parseId(req.params.id, 'Listing'));
